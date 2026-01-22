@@ -1,0 +1,25 @@
+{
+    "name": "wuppo/adp",
+    "description": "Algoritmen en Datastructuren Portfolio - Zelf geïmplementeerde algoritmes en datastructuren in PHP",
+    "type": "project",
+    "require": {
+        "php": "^8.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Wuppo\\ADP\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Wuppo\\ADP\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "benchmark": "php benchmarks/run-all.php"
+    }
+}
