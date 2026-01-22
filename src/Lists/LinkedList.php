@@ -59,10 +59,11 @@ class LinkedList implements ListInterface
      */
     public function add($element): void
     {
-        $newNode = new Node($element, null, $this->tail);
+        $oldTail = $this->tail;
+        $newNode = new Node($element, null, $oldTail);
 
-        if ($this->tail !== null) {
-            $this->tail->next = $newNode;
+        if ($oldTail !== null) {
+            $oldTail->next = $newNode;
         }
 
         $this->tail = $newNode;
@@ -87,9 +88,10 @@ class LinkedList implements ListInterface
 
         // Special case: add at beginning
         if ($index === 0) {
-            $newNode = new Node($element, $this->head, null);
-            if ($this->head !== null) {
-                $this->head->prev = $newNode;
+            $oldHead = $this->head;
+            $newNode = new Node($element, $oldHead, null);
+            if ($oldHead !== null) {
+                $oldHead->prev = $newNode;
             }
             $this->head = $newNode;
             if ($this->tail === null) {
@@ -107,10 +109,11 @@ class LinkedList implements ListInterface
 
         // General case: insert in the middle
         $current = $this->getNode($index);
-        $newNode = new Node($element, $current, $current->prev);
+        $prevNode = $current->prev;
+        $newNode = new Node($element, $current, $prevNode);
 
-        if ($current->prev !== null) {
-            $current->prev->next = $newNode;
+        if ($prevNode !== null) {
+            $prevNode->next = $newNode;
         }
         $current->prev = $newNode;
 
