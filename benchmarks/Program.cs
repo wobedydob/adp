@@ -1,6 +1,13 @@
 using System;
 using System.Linq;
+using Adp.Benchmarks.Searching;
 using Adp.Searching;
+
+if (args.Length == 0)
+{
+    BinarySearchBenchmark.Run();
+    return;
+}
 
 int[] numbers = args[0].Split(',').Select(int.Parse).ToArray();
 int target = int.Parse(args[1]);
