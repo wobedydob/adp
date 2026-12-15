@@ -19,7 +19,7 @@ public static class BinarySearch
     //     100,000          17         0.9        89.0        97.1
     //   1,000,000          20         0.9       137.3       142.4
     //  10,000,000          24         0.9       303.9       311.0
-    public static int Search<T>(T[] array, T target) where T : IComparable<T>
+    public static int Search<T>(T[] array, T target, Action<string>? log = null) where T : IComparable<T>
     {
         int left = 0;
         int right = array.Length - 1;
@@ -34,8 +34,8 @@ public static class BinarySearch
             int middle = (left + right) / 2;
             T value = array[middle];
 
-            // for benchmark
-            // Console.WriteLine($"left {left}, right {right}, middle {middle}, value {value}");
+            // for tests: only when a log is given, printing would ruin the benchmark
+            log?.Invoke($"left {left}, right {right}, middle {middle}, value {value}");
 
             if (value.CompareTo(target) == 0)
             {
