@@ -25,7 +25,7 @@ public static class BinarySearch
         int right = array.Length - 1;
 
         // IMPROVEMENT:
-        //if (array[right] < target) 
+        //if (array[right].CompareTo(target) < 0) 
         //{
         //    return -1;
         //}
@@ -37,19 +37,19 @@ public static class BinarySearch
             // for benchmark
             // Console.WriteLine($"left {left}, right {right}, middle {middle}, value {value}");
 
-            if (value == target)
+            if (value.CompareTo(target) == 0)
             {
                 // found the target
                 return middle;
             }
 
-            if (value < target) {
+            if (value.CompareTo(target) < 0) {
                 // move right
                 left = middle + 1;
                 // right side remains
             }
 
-            if (value > target) {
+            if (value.CompareTo(target) > 0) {
                 // move left
                 right = middle - 1;
                 // left remains
