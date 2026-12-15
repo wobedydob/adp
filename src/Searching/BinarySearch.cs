@@ -24,6 +24,12 @@ public static class BinarySearch
         int left = 0;
         int right = array.Length - 1;
 
+        // IMPROVEMENT:
+        //if (array[right] < target) 
+        //{
+        //    return -1;
+        //}
+
         while (left <= right) { 
             int middle = (left + right) / 2;
             int value = array[middle];
