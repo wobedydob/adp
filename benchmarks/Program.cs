@@ -12,7 +12,7 @@ if (args.Length == 0)
 
 if (args[0] == "hash")
 {
-    HashTable table = new();
+    HashTable<string, string> table = new();
 
     // Each item is a key, or a key and a value: "Anna" or "Anna=06-11111111".
     foreach (string item in args[1].Split(','))
@@ -26,9 +26,18 @@ if (args[0] == "hash")
         }
     }
 
+    // After that, "Anna" looks up a key and "-Anna" removes it.
     foreach (string key in args[2..])
     {
-        Console.WriteLine($"get {key}: {table.Get(key) ?? "not found"}");
+        if (key.StartsWith('-'))
+        {
+            table.Remove(key[1..]);
+            Console.WriteLine($"remove {key[1..]}");
+        }
+        else
+        {
+            Console.WriteLine($"get {key}: {table.Get(key) ?? "not found"}");
+        }
     }
 
     return;

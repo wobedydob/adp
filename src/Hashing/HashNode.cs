@@ -1,12 +1,12 @@
 namespace Adp.Hashing;
 
-public class HashNode
+public class HashNode<TKey, TValue>
 {
-    public string Key { get; }
-    public string Value { get; set; }
-    public HashNode? Next { get; set; }
+    public TKey Key { get; }
+    public TValue Value { get; set; }
+    public HashNode<TKey, TValue>? Next { get; set; }
 
-    public HashNode(string key, string value, HashNode? next)
+    public HashNode(TKey key, TValue value, HashNode<TKey, TValue>? next)
     {
         this.Key = key;
         this.Value = value;

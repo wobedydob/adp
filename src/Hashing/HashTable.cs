@@ -1,22 +1,20 @@
-using System;
-
 namespace Adp.Hashing;
 
-public class HashTable
+public class HashTable<TKey, TValue> where TKey : notnull
 {
     // djb2 hash algorithm by Daniel Bernstein
     private const int HASH_START = 5381;
     private const int HASH_MULTIPLIER = 33;
 
-    private HashNode?[] table = new HashNode?[26];
+    private HashNode<TKey, TValue>?[] table = new HashNode<TKey, TValue>?[26];
 
     // turns a key into an index, the same key always gives the same index
-    public int Hash(string key)
+    public int Hash(TKey key)
     {
         // uint: a large number starts again at 0 instead of becoming negative
         uint hash = HASH_START;
 
-        foreach (char letter in key)
+        foreach (char letter in $"{key}")
         {
             // multiply first, so the order of the letters counts
             hash = hash * HASH_MULTIPLIER + letter;
@@ -25,15 +23,15 @@ public class HashTable
         return (int)(hash % this.table.Length);
     }
 
-    public void Put(string key, string value)
+    public void Put(TKey key, TValue value)
     {
         int index = this.Hash(key);
-        HashNode? current = this.table[index];
+        HashNode<TKey, TValue>? current = this.table[index];
 
         while (current != null)
         {
             // key already exists, replace the value
-            if (current.Key == key)
+            if (current.Key.Equals(key))
             {
                 current.Value = value;
                 return;
@@ -42,18 +40,17 @@ public class HashTable
             current = current.Next;
         }
 
-        this.table[index] = new HashNode(key, value, this.table[index]);
+        this.table[index] = new HashNode<TKey, TValue>(key, value, this.table[index]);
     }
 
-    public string? Get(string key)
+    public TValue? Get(TKey key)
     {
         int index = this.Hash(key);
-        HashNode? current = this.table[index];
+        HashNode<TKey, TValue>? current = this.table[index];
 
         while (current != null)
         {
-            // found the key
-            if (current.Key == key)
+            if (current.Key.Equals(key))
             {
                 return current.Value;
             }
@@ -61,6 +58,57 @@ public class HashTable
             current = current.Next;
         }
 
-        return null;
+        return default;
+    }
+
+    public bool Contains(TKey key)
+    {
+        int index = this.Hash(key);
+        HashNode<TKey, TValue>? current = this.table[index];
+
+        while (current != null)
+        {
+            if (current.Key.Equals(key))
+            {
+                return true;
+            }
+
+            current = current.Next;
+        }
+
+        return false;
+    }
+
+    public void Remove(TKey key)
+    {
+        int index = this.Hash(key);
+
+        // previous is always one step behind current
+        HashNode<TKey, TValue>? previous = null;
+        HashNode<TKey, TValue>? current = this.table[index];
+
+        while (current != null)
+        {
+            if (current.Key.Equals(key))
+            {
+                // first in the chain, table points to the next one
+                if (previous == null)
+                {
+                    this.table[index] = current.Next;
+                }
+                // not the first, previous skips current
+                else
+                {
+                    previous.Next = current.Next;
+                }
+
+                return;
+            }
+
+            previous = current;
+            current = current.Next;
+        }
+
+        return;
     }
 }
