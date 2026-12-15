@@ -1,11 +1,36 @@
 using System;
 using System.Linq;
 using Adp.Benchmarks.Searching;
+using Adp.Hashing;
 using Adp.Searching;
 
 if (args.Length == 0)
 {
     BinarySearchBenchmark.Run();
+    return;
+}
+
+if (args[0] == "hash")
+{
+    HashTable table = new();
+
+    // Each item is a key, or a key and a value: "Anna" or "Anna=06-11111111".
+    foreach (string item in args[1].Split(','))
+    {
+        string[] pair = item.Split('=');
+        Console.WriteLine($"{pair[0]} -> index {table.Hash(pair[0])}");
+
+        if (pair.Length == 2)
+        {
+            table.Put(pair[0], pair[1]);
+        }
+    }
+
+    foreach (string key in args[2..])
+    {
+        Console.WriteLine($"get {key}: {table.Get(key) ?? "not found"}");
+    }
+
     return;
 }
 
