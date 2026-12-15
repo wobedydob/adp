@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Adp.Benchmarks.Hashing;
 using Adp.Benchmarks.Searching;
 using Adp.Hashing;
 using Adp.Searching;
@@ -7,6 +8,15 @@ using Adp.Searching;
 if (args.Length == 0)
 {
     BinarySearchBenchmark.Run();
+    Console.WriteLine();
+    HashTableBenchmark.Run();
+    return;
+}
+
+// Only "hash", without keys: run just the benchmark of the hash table.
+if (args is ["hash"])
+{
+    HashTableBenchmark.Run();
     return;
 }
 
