@@ -8,27 +8,38 @@ namespace Adp.Benchmarks.Searching;
 public static class BinarySearchBenchmark
 {
     private const int Rounds = 10;
-    private const int SearchesPerRound = 1_000_000;
     private const int Seed = 42;
 
     private static readonly int[] Sizes = [1_000, 10_000, 100_000, 1_000_000, 10_000_000];
 
     public static void Run()
     {
-        WarmUp();
+        RunFor("numbers (int)", searchesPerRound: 1_000_000, number => number);
+        Console.WriteLine();
 
-        Console.WriteLine("Binary search, nanoseconds per search");
-        Console.WriteLine($"fastest of {Rounds} rounds, {SearchesPerRound:N0} searches per round");
+        // Comparing text is much slower, so fewer searches are enough for a stable result.
+        // The leading zeros keep the alphabetical order equal to the numerical order.
+        RunFor("text (string)", searchesPerRound: 100_000, number => $"word{number:D8}");
+    }
+
+    // createValue turns a number into a value to search for, and has to keep the order.
+    private static void RunFor<T>(string name, int searchesPerRound, Func<int, T> createValue)
+        where T : IComparable<T>
+    {
+        WarmUp(createValue);
+
+        Console.WriteLine($"Binary search with {name}, nanoseconds per search");
+        Console.WriteLine($"fastest of {Rounds} rounds, {searchesPerRound:N0} searches per round");
         Console.WriteLine();
         Console.WriteLine($"{"size",12}{"max steps",12}{"best case",12}{"found",12}{"not found",12}");
 
         foreach (int size in Sizes)
         {
-            int[] array = CreateSortedArray(size);
+            T[] array = CreateSortedArray(size, createValue);
 
-            double bestCase = Measure(array, CreateMiddleTargets(array), shouldFind: true);
-            double found = Measure(array, CreateExistingTargets(array), shouldFind: true);
-            double notFound = Measure(array, CreateMissingTargets(array), shouldFind: false);
+            double bestCase = Measure(array, CreateMiddleTargets(size, searchesPerRound, createValue), shouldFind: true);
+            double found = Measure(array, CreateExistingTargets(size, searchesPerRound, createValue), shouldFind: true);
+            double notFound = Measure(array, CreateMissingTargets(size, searchesPerRound, createValue), shouldFind: false);
 
             // every step halves the array, so this is log2(size) rounded down, plus one
             int maxSteps = BitOperations.Log2((uint)size) + 1;
@@ -39,10 +50,10 @@ public static class BinarySearchBenchmark
 
     // .NET first runs a quick, unoptimized version of a method and replaces it while running.
     // Without a warm up, the first size would be measured on that slow version.
-    private static void WarmUp()
+    private static void WarmUp<T>(Func<int, T> createValue) where T : IComparable<T>
     {
-        int[] array = CreateSortedArray(1_000);
-        int[] targets = CreateExistingTargets(array)[..1_000];
+        T[] array = CreateSortedArray(1_000, createValue);
+        T[] targets = CreateExistingTargets(1_000, 1_000, createValue);
         long start = Stopwatch.GetTimestamp();
 
         while (Stopwatch.GetElapsedTime(start) < TimeSpan.FromSeconds(1))
@@ -52,7 +63,7 @@ public static class BinarySearchBenchmark
     }
 
     // The fastest round is the one least disturbed by other programs.
-    private static double Measure(int[] array, int[] targets, bool shouldFind)
+    private static double Measure<T>(T[] array, T[] targets, bool shouldFind) where T : IComparable<T>
     {
         TimeSpan fastest = TimeSpan.MaxValue;
 
@@ -69,12 +80,12 @@ public static class BinarySearchBenchmark
         return fastest.TotalNanoseconds / targets.Length;
     }
 
-    private static TimeSpan TimeRound(int[] array, int[] targets, bool shouldFind)
+    private static TimeSpan TimeRound<T>(T[] array, T[] targets, bool shouldFind) where T : IComparable<T>
     {
         int found = 0;
         long start = Stopwatch.GetTimestamp();
 
-        foreach (int target in targets)
+        foreach (T target in targets)
         {
             if (BinarySearch.Search(array, target) != -1)
             {
@@ -95,50 +106,47 @@ public static class BinarySearchBenchmark
     }
 
     // Only even numbers (0, 2, 4, ...), so every odd number is missing.
-    private static int[] CreateSortedArray(int size)
+    private static T[] CreateSortedArray<T>(int size, Func<int, T> createValue)
     {
-        int[] array = new int[size];
+        T[] array = new T[size];
 
         for (int i = 0; i < size; i++)
         {
-            array[i] = i * 2;
+            array[i] = createValue(i * 2);
         }
 
         return array;
     }
 
+    // Targets are created again instead of taken from the array: comparing a string with
+    // itself skips the real comparison, which would make the search look too fast.
+
     // Best case: the first middle is always the target.
-    private static int[] CreateMiddleTargets(int[] array)
+    private static T[] CreateMiddleTargets<T>(int size, int count, Func<int, T> createValue)
     {
-        int[] targets = new int[SearchesPerRound];
-        Array.Fill(targets, array[(array.Length - 1) / 2]);
+        int middle = (size - 1) / 2;
+        T[] targets = new T[count];
+        Array.Fill(targets, createValue(middle * 2));
 
         return targets;
     }
 
-    private static int[] CreateExistingTargets(int[] array)
+    private static T[] CreateExistingTargets<T>(int size, int count, Func<int, T> createValue)
     {
         Random random = new(Seed);
-        int[] targets = new int[SearchesPerRound];
+        T[] targets = new T[count];
 
         for (int i = 0; i < targets.Length; i++)
         {
-            targets[i] = array[random.Next(array.Length)];
+            targets[i] = createValue(random.Next(size) * 2);
         }
 
         return targets;
     }
 
     // Worst case: the search only stops when nothing is left.
-    private static int[] CreateMissingTargets(int[] array)
+    private static T[] CreateMissingTargets<T>(int size, int count, Func<int, T> createValue)
     {
-        int[] targets = CreateExistingTargets(array);
-
-        for (int i = 0; i < targets.Length; i++)
-        {
-            targets[i]++;
-        }
-
-        return targets;
+        return CreateExistingTargets(size, count, number => createValue(number + 1));
     }
 }
