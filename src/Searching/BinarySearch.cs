@@ -24,7 +24,7 @@ public static class BinarySearch
         int left = 0;
         int right = array.Length - 1;
 
-        // IMPROVEMENT:
+        // IMPROVEMENT: first check if the target is not greater than the last value in the list
         //if (array[right].CompareTo(target) < 0) 
         //{
         //    return -1;
