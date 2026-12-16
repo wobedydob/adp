@@ -23,12 +23,13 @@ public static class BinarySearch
         int right = array.Length - 1;
 
         // IMPROVEMENT: first check if the target is not greater than the last value in the list
-        //if (array[right].CompareTo(target) < 0) 
+        //if (array[right].CompareTo(target) < 0)
         //{
         //    return -1;
         //}
 
-        while (left <= right) { 
+        while (left <= right)
+        {
             int middle = (left + right) / 2;
             T value = array[middle];
 
