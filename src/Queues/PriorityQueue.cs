@@ -16,18 +16,18 @@ namespace Adp.Queues;
 //         100            4.2           28.1           57.4         0.8         1.7
 //       1,000            4.2          300.2          591.4         0.4         1.4
 //      10,000            4.3         8806.0         6209.0         0.5         1.8
-public class PriorityQueue<TValue>
+public class PriorityQueue<T>
 {
-    private PriorityNode<TValue>? first;
+    private PriorityNode<T>? first;
 
     // IMPROVEMENT: also remember the last node, so a value that goes to the back
     // can be added directly, without walking through the whole queue
-    // private PriorityNode<TValue>? last;
+    // private PriorityNode<T>? last;
 
     // adds a value, the lowest priority number comes first
-    public void Insert(TValue value, int priority)
+    public void Insert(T value, int priority)
     {
-        PriorityNode<TValue> node = new PriorityNode<TValue>(priority, value, null);
+        PriorityNode<T> node = new PriorityNode<T>(priority, value, null);
 
         if (this.IsEmpty())
         {
@@ -35,7 +35,7 @@ public class PriorityQueue<TValue>
             return;
         }
 
-        PriorityNode<TValue>? current = this.first!;
+        PriorityNode<T>? current = this.first!;
         if (current.Priority > priority)
         {
             node.Next = current;
@@ -53,7 +53,7 @@ public class PriorityQueue<TValue>
     }
 
     // returns the first value, but keeps it in the queue
-    public TValue FindMin()
+    public T FindMin()
     {
         if (!this.IsEmpty())
         {
@@ -64,12 +64,12 @@ public class PriorityQueue<TValue>
     }
 
     // returns the first value and removes it from the queue
-    public TValue DeleteMin()
+    public T DeleteMin()
     {
         if (!this.IsEmpty())
         {
-            PriorityNode<TValue>? current = this.first!;
-            TValue value = current.Value;
+            PriorityNode<T>? current = this.first!;
+            T value = current.Value;
             this.first = current.Next;
             return value;
         }
