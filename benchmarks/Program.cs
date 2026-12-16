@@ -3,6 +3,7 @@ using System.Linq;
 using Adp.Benchmarks.Hashing;
 using Adp.Benchmarks.Searching;
 using Adp.Hashing;
+using Adp.Queues;
 using Adp.Searching;
 
 if (args.Length == 0)
@@ -48,6 +49,27 @@ if (args[0] == "hash")
         {
             Console.WriteLine($"get {key}: {table.Get(key) ?? "not found"}");
         }
+    }
+
+    return;
+}
+
+if (args[0] == "queue")
+{
+    PriorityQueue<string> queue = new();
+    string[] people = args[1].Split(',');
+
+    // Each item is a value and a priority: "Anna=1".
+    foreach (string item in people)
+    {
+        string[] pair = item.Split('=');
+        queue.Insert(pair[0], int.Parse(pair[1]));
+        Console.WriteLine($"insert {pair[0]} ({pair[1]}), first is now {queue.FindMin()}");
+    }
+
+    foreach (string _ in people)
+    {
+        Console.WriteLine($"delete min: {queue.DeleteMin()}");
     }
 
     return;
