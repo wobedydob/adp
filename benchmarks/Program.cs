@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Adp.Benchmarks.Graphs;
 using Adp.Benchmarks.Hashing;
 using Adp.Benchmarks.Queues;
 using Adp.Benchmarks.Searching;
@@ -15,6 +16,10 @@ if (args.Length == 0)
     HashTableBenchmark.Run();
     Console.WriteLine();
     PriorityQueueBenchmark.Run();
+    Console.WriteLine();
+    GraphBenchmark.Run();
+    Console.WriteLine();
+    DijkstraBenchmark.Run();
     return;
 }
 
@@ -90,6 +95,20 @@ if (args[0] == "queue")
         Console.WriteLine($"delete min: {queue.DeleteMin()}");
     }
 
+    return;
+}
+
+// Only "graph": run just the benchmark of the graph.
+if (args is ["graph"])
+{
+    GraphBenchmark.Run();
+    return;
+}
+
+// Only "dijkstra", without roads: run just the benchmark of Dijkstra.
+if (args is ["dijkstra"])
+{
+    DijkstraBenchmark.Run();
     return;
 }
 
