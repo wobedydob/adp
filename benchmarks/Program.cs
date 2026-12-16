@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Adp.Benchmarks.Hashing;
+using Adp.Benchmarks.Queues;
 using Adp.Benchmarks.Searching;
 using Adp.Hashing;
 using Adp.Queues;
@@ -11,6 +12,15 @@ if (args.Length == 0)
     BinarySearchBenchmark.Run();
     Console.WriteLine();
     HashTableBenchmark.Run();
+    Console.WriteLine();
+    PriorityQueueBenchmark.Run();
+    return;
+}
+
+// Only "search": run just the benchmark of binary search.
+if (args is ["search"])
+{
+    BinarySearchBenchmark.Run();
     return;
 }
 
@@ -51,6 +61,13 @@ if (args[0] == "hash")
         }
     }
 
+    return;
+}
+
+// Only "queue", without values: run just the benchmark of the priority queue.
+if (args is ["queue"])
+{
+    PriorityQueueBenchmark.Run();
     return;
 }
 
