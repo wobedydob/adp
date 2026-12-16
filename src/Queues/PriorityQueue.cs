@@ -9,15 +9,15 @@ public class PriorityQueue<TValue>
     // adds a value, the lowest priority number comes first
     public void Insert(TValue value, int priority)
     {
-        PriorityNode<TValue>? current = this.first;
         PriorityNode<TValue> node = new PriorityNode<TValue>(priority, value, null);
 
-        if (current == null)
+        if (this.IsEmpty())
         {
             this.first = node;
             return;
         }
 
+        PriorityNode<TValue>? current = this.first!;
         if (current.Priority > priority)
         {
             node.Next = current;
@@ -37,10 +37,9 @@ public class PriorityQueue<TValue>
     // returns the first value, but keeps it in the queue
     public TValue FindMin()
     {
-        PriorityNode<TValue>? current = this.first;
-        if (current != null)
+        if (!this.IsEmpty())
         {
-            return current.Value;
+            return this.first!.Value;
         }
 
         throw new InvalidOperationException("The queue is empty.");
@@ -49,14 +48,19 @@ public class PriorityQueue<TValue>
     // returns the first value and removes it from the queue
     public TValue DeleteMin()
     {
-        PriorityNode<TValue>? current = this.first;
-        if (current != null)
+        if (!this.IsEmpty())
         {
+            PriorityNode<TValue>? current = this.first!;
             TValue value = current.Value;
             this.first = current.Next;
             return value;
         }
 
         throw new InvalidOperationException("The queue is empty.");
+    }
+
+    public bool IsEmpty()
+    {
+        return this.first == null;
     }
 }
