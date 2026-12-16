@@ -3,6 +3,7 @@ using System.Linq;
 using Adp.Benchmarks.Hashing;
 using Adp.Benchmarks.Queues;
 using Adp.Benchmarks.Searching;
+using Adp.Graphs;
 using Adp.Hashing;
 using Adp.Queues;
 using Adp.Searching;
@@ -87,6 +88,29 @@ if (args[0] == "queue")
     foreach (string _ in people)
     {
         Console.WriteLine($"delete min: {queue.DeleteMin()}");
+    }
+
+    return;
+}
+
+if (args[0] == "dijkstra")
+{
+    Graph<string> graph = new();
+    string start = args[2];
+
+    // Each item is a road that goes both ways, with its length: "Arnhem-Nijmegen=20".
+    foreach (string item in args[1].Split(','))
+    {
+        string[] road = item.Split('=');
+        string[] cities = road[0].Split('-');
+        graph.AddEdge(cities[0], cities[1], int.Parse(road[1]));
+        graph.AddEdge(cities[1], cities[0], int.Parse(road[1]));
+    }
+
+    foreach ((string city, int distance) in Dijkstra.ShortestDistances(graph, start))
+    {
+        string roads = string.Join(", ", graph.GetEdges(city).Select(edge => $"{edge.Destination} {edge.Weight}"));
+        Console.WriteLine($"{start} -> {city}: {distance}".PadRight(30) + $"roads: {roads}");
     }
 
     return;
